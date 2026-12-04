@@ -1,0 +1,74 @@
+name: Android APK
+
+# Gera o APK do FitForge. O app abre o site publicado (capacitor.config.ts),
+# então este APK só precisa ser instalado uma vez: cada "Publicar" atualiza o app.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "capacitor.config.ts"
+      - "package.json"
+      - "public/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Build web
+        run: npm run build
+
+      - name: Criar projeto Android
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renomear APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk fitforge.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fitforge-apk
+          path: fitforge.apk
+
+      - name: Publicar na página de Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: FitForge APK (mais recente)
+          body: Baixe fitforge.apk no celular Android e instale. Atualizações do app chegam sozinhas a cada Publicar.
+          prerelease: false
+          make_latest: true
+          files: fitforge.apk

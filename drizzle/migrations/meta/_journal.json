@@ -8,6 +8,13 @@
       "when": 1793712184544,
       "tag": "0000_admin_read_history",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796387402933,
+      "tag": "0001_restrict_library_updates_admin",
+      "breakpoints": true
     }
   ]
 }

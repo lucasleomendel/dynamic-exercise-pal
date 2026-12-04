@@ -21,19 +21,20 @@ export type Database = {
           actor_id: string
           actor_role: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entity: string
           entity_id: string | null
           entity_label: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_email?: string | null
           actor_id: string
           actor_role?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity: string
           entity_id?: string | null
           entity_label?: string | null
@@ -45,7 +46,7 @@ export type Database = {
           actor_id?: string
           actor_role?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity?: string
           entity_id?: string | null
           entity_label?: string | null
@@ -67,6 +68,7 @@ export type Database = {
           skinfolds: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body_fat?: number | null
           classification?: string | null
@@ -98,15 +100,16 @@ export type Database = {
       diet_plans: {
         Row: {
           created_at: string
-          diet_data: Json
+          diet_data: NonNullable<Json>
           id: string
           is_active: boolean | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          diet_data: Json
+          diet_data: NonNullable<Json>
           id?: string
           is_active?: boolean | null
           updated_at?: string
@@ -114,7 +117,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          diet_data?: Json
+          diet_data?: NonNullable<Json>
           id?: string
           is_active?: boolean | null
           updated_at?: string
@@ -124,19 +127,20 @@ export type Database = {
       }
       exercise_checks: {
         Row: {
-          checks_data: Json
+          checks_data: NonNullable<Json>
           id: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          checks_data?: Json
+          checks_data?: NonNullable<Json>
           id?: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          checks_data?: Json
+          checks_data?: NonNullable<Json>
           id?: string
           updated_at?: string
           user_id?: string
@@ -168,6 +172,7 @@ export type Database = {
           updated_at: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           created_at?: string
@@ -231,6 +236,7 @@ export type Database = {
           started_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           alert_raised?: boolean
           attempt?: number
@@ -267,6 +273,7 @@ export type Database = {
           ran_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           exercises_added?: number | null
           exercises_updated?: number | null
@@ -294,6 +301,7 @@ export type Database = {
           personal_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -343,6 +351,7 @@ export type Database = {
           user_id: string
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           advanced_mode?: boolean | null
           age?: number | null
@@ -412,6 +421,7 @@ export type Database = {
           weight_progression: Json | null
           workouts_completed: number | null
         }
+        ComputedFields: never
         Insert: {
           analyzed_at?: string
           applied?: boolean | null
@@ -460,6 +470,7 @@ export type Database = {
           user_id: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           birth_date?: string | null
           cpf: string
@@ -505,6 +516,7 @@ export type Database = {
           sync_type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
@@ -537,6 +549,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           created_at?: string
@@ -575,6 +588,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_ml?: number
           created_at?: string
@@ -606,6 +620,7 @@ export type Database = {
           user_id: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_key: string
@@ -640,6 +655,7 @@ export type Database = {
           user_id: string
           workout_date: string
         }
+        ComputedFields: never
         Insert: {
           completed_exercises?: number
           created_at?: string
@@ -676,6 +692,7 @@ export type Database = {
           user_id: string
           workout_date: string
         }
+        ComputedFields: never
         Insert: {
           completed_exercises?: number
           created_at?: string
@@ -712,6 +729,7 @@ export type Database = {
           user_id: string
           workout_date: string
         }
+        ComputedFields: never
         Insert: {
           completed_exercises?: number
           created_at?: string
@@ -748,6 +766,7 @@ export type Database = {
           user_id: string
           workout_date: string
         }
+        ComputedFields: never
         Insert: {
           completed_exercises?: number
           created_at?: string
@@ -779,18 +798,19 @@ export type Database = {
           description: string | null
           id: string
           is_active: boolean | null
-          plan_data: Json
+          plan_data: NonNullable<Json>
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           days_per_week?: number | null
           description?: string | null
           id?: string
           is_active?: boolean | null
-          plan_data: Json
+          plan_data: NonNullable<Json>
           title: string
           updated_at?: string
           user_id: string
@@ -801,7 +821,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
-          plan_data?: Json
+          plan_data?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id?: string
@@ -820,6 +840,7 @@ export type Database = {
           started_at: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           attempt?: number | null
           error_message?: string | null
@@ -842,17 +863,23 @@ export type Database = {
       }
     }
     Functions: {
-      close_stale_job_runs: { Args: never; Returns: number }
-      daily_health_check: { Args: never; Returns: Json }
+      close_stale_job_runs: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      daily_health_check: { Args: Record<PropertyKey, never>; Returns: Json }
       ensure_workout_history_partition: {
         Args: { p_year: number }
         Returns: undefined
       }
-      get_job_runner_secret: { Args: never; Returns: string }
+      get_job_runner_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       is_master_admin: { Args: { uid: string }; Returns: boolean }
       is_personal_trainer: { Args: { uid: string }; Returns: boolean }
       list_personals: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           id: string

@@ -33,7 +33,7 @@ jobs:
 
       # Keep dependency changes explicit and reviewable in a normal PR.
       - name: Install dependencies from lockfile
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high

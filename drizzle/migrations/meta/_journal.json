@@ -50,6 +50,13 @@
       "when": 1796813533591,
       "tag": "0006_tighten_admin_check_and_student_creator_access",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796813634272,
+      "tag": "0007_exercise_library_active_read",
+      "breakpoints": true
     }
   ]
 }

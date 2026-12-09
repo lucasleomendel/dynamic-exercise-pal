@@ -15,6 +15,20 @@
       "when": 1796387402933,
       "tag": "0001_restrict_library_updates_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796812736315,
+      "tag": "0002_harden_audit_links_roles_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796812751984,
+      "tag": "0003_students_creator_select",
+      "breakpoints": true
     }
   ]
 }

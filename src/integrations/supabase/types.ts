@@ -457,6 +457,7 @@ export type Database = {
           birth_date: string | null
           cpf: string
           created_at: string | null
+          created_by: string | null
           email: string | null
           full_name: string
           goal: string | null
@@ -475,6 +476,7 @@ export type Database = {
           birth_date?: string | null
           cpf: string
           created_at?: string | null
+          created_by?: string | null
           email?: string | null
           full_name: string
           goal?: string | null
@@ -492,6 +494,7 @@ export type Database = {
           birth_date?: string | null
           cpf?: string
           created_at?: string | null
+          created_by?: string | null
           email?: string | null
           full_name?: string
           goal?: string | null

@@ -43,6 +43,13 @@
       "when": 1796813012006,
       "tag": "0005_training_methods_active_only",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796813533591,
+      "tag": "0006_tighten_admin_check_and_student_creator_access",
+      "breakpoints": true
     }
   ]
 }

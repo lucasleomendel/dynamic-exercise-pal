@@ -36,6 +36,13 @@
       "when": 1796812941964,
       "tag": "0004_restrict_exercise_images_listing",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796813012006,
+      "tag": "0005_training_methods_active_only",
+      "breakpoints": true
     }
   ]
 }

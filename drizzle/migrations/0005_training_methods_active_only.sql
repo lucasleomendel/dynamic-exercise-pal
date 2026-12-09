@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Signed-in users read training methods" ON public.training_methods;
+CREATE POLICY "Signed-in users read active training methods" ON public.training_methods FOR SELECT TO authenticated USING (active IS TRUE);

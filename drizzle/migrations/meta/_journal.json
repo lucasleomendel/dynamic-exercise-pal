@@ -29,6 +29,13 @@
       "when": 1796812751984,
       "tag": "0003_students_creator_select",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796812941964,
+      "tag": "0004_restrict_exercise_images_listing",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Public read exercise images" ON storage.objects;

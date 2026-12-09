@@ -9,6 +9,7 @@ on:
       - "capacitor.config.ts"
       - "package.json"
       - "public/**"
+      - "assets/**"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 
@@ -45,6 +46,7 @@ jobs:
       - name: Criar projeto Android
         run: |
           if [ ! -d android ]; then npx cap add android; fi
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor "#0f1419" --iconBackgroundColorDark "#0f1419"
           npx cap sync android
 
       - name: Compilar APK

@@ -2,47 +2,34 @@ import { useState, useEffect, useCallback } from "react";
 import { Timer, X, Play, Pause, RotateCcw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-interface RestTimerProps {
-  duration: string; // e.g. "60s", "90s", "120s"
-  onComplete?: () => void;
-}
-
-function parseSeconds(rest: string): number {
-  const match = rest.match(/(\d+)/);
-  return match ? parseInt(match[1]) : 60;
-}
-
-const RestTimer = ({ duration, onComplete }: RestTimerProps) => {
-  const totalSeconds = parseSeconds(duration);
-  const [seconds, setSeconds] = useState(totalSeconds);
-  const [isRunning, setIsRunning] = useState(true);
-  const [show, setShow] = useState(true);
-
+import { REST_KEY, type RestSession, secondsLeft } from "@/lib/rest-session";
+interface RestTimerProps { session: RestSession; onComplete?: () => void }
+const RestTimer = ({ session, onComplete }: RestTimerProps) => {
+  const totalSeconds = Math.max(1, parseInt(session.duration, 10) || 60);
+  const [state, setState] = useState(session);
+  const [seconds, setSeconds] = useState(() => secondsLeft(session));
+  const isRunning = state.running;
   useEffect(() => {
-    if (!isRunning || seconds <= 0) return;
-    const interval = setInterval(() => {
-      setSeconds(prev => {
-        if (prev <= 1) {
-          setIsRunning(false);
-          onComplete?.();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isRunning, seconds, onComplete]);
-
+    localStorage.setItem(REST_KEY, JSON.stringify(state));
+    const update = () => setSeconds(secondsLeft(state));
+    update();
+    const interval = window.setInterval(update, 1000);
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("pageshow", update);
+    return () => { clearInterval(interval); document.removeEventListener("visibilitychange", update); window.removeEventListener("pageshow", update); };
+  }, [state]);
+  const toggle = () => setState(previous => {
+    const remaining = secondsLeft(previous);
+    return { ...previous, remaining, running: !previous.running, deadline: Date.now() + remaining * 1000 };
+  });
   const progress = ((totalSeconds - seconds) / totalSeconds) * 100;
   const minutes = Math.floor(seconds / 60);
   const secs = seconds % 60;
 
   const reset = useCallback(() => {
-    setSeconds(totalSeconds);
-    setIsRunning(true);
+    setState(previous => ({ ...previous, remaining: totalSeconds, running: true, deadline: Date.now() + totalSeconds * 1000 }));
   }, [totalSeconds]);
 
-  if (!show) return null;
 
   return (
     <AnimatePresence>
@@ -58,7 +45,7 @@ const RestTimer = ({ duration, onComplete }: RestTimerProps) => {
               <Timer className="w-4 h-4 text-primary" />
               <span className="text-xs font-semibold text-foreground">Descanso</span>
             </div>
-            <button onClick={() => setShow(false)} className="text-muted-foreground hover:text-foreground">
+            <button aria-label="Fechar descanso" onClick={onComplete} className="text-muted-foreground hover:text-foreground">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -90,7 +77,7 @@ const RestTimer = ({ duration, onComplete }: RestTimerProps) => {
 
           <div className="flex gap-2">
             <button
-              onClick={() => setIsRunning(!isRunning)}
+              onClick={toggle}
               className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-medium bg-secondary hover:bg-secondary/80 text-foreground transition-colors"
             >
               {isRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}

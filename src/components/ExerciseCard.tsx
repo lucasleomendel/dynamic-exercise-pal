@@ -12,9 +12,12 @@ interface Props {
   savedWeight?: number;
   onWeightChange?: (key: string, weight: number) => void;
   weightSaved?: boolean;
+  imageUrl?: string | null;
+  techniqueTip?: string | null;
 }
 
-const ExerciseCard = forwardRef<HTMLDivElement, Props>(({ exercise, index, checked, onToggleCheck, exerciseKey, savedWeight, onWeightChange, weightSaved }, ref) => {
+const ExerciseCard = forwardRef<HTMLDivElement, Props>(({ exercise, index, checked, onToggleCheck, exerciseKey, savedWeight, onWeightChange, weightSaved, imageUrl, techniqueTip }, ref) => {
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const [weightInput, setWeightInput] = useState(savedWeight?.toString() || "");
 
   const handleExample = () => {
@@ -31,7 +34,8 @@ const ExerciseCard = forwardRef<HTMLDivElement, Props>(({ exercise, index, check
 
   return (
     <div ref={ref} className={`p-4 rounded-xl border transition-all group ${checked ? "bg-primary/5 border-primary/30 opacity-70" : "bg-secondary/50 border-border hover:border-primary/30"}`}>
-      <div className="flex items-center gap-3">
+      <div className="flex items-start gap-3">
+        {imageUrl && failedImage !== imageUrl && <img src={imageUrl} alt={exercise.name} loading="lazy" onError={() => setFailedImage(imageUrl)} className="w-16 h-16 rounded-lg object-cover shrink-0" />}
         <button
           onClick={() => onToggleCheck?.(exerciseKey)}
           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all border ${checked ? "bg-primary border-primary text-primary-foreground" : "bg-secondary/50 border-border text-muted-foreground hover:border-primary/50 hover:text-primary"}`}
@@ -40,10 +44,11 @@ const ExerciseCard = forwardRef<HTMLDivElement, Props>(({ exercise, index, check
         </button>
 
         <div className="flex-1 min-w-0">
-          <h4 className={`font-semibold truncate ${checked ? "line-through text-muted-foreground" : "text-foreground"}`}>{exercise.name}</h4>
+          <h4 className={`font-semibold break-words ${checked ? "line-through text-muted-foreground" : "text-foreground"}`}>{exercise.name}</h4>
           <p className="text-sm text-muted-foreground">{exercise.muscle}</p>
         </div>
-        <div className="flex items-center gap-3 text-sm text-muted-foreground shrink-0">
+        </div>
+      <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-3">
           <div className="flex items-center gap-1">
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{exercise.sets}x{exercise.reps}</span>
@@ -59,10 +64,9 @@ const ExerciseCard = forwardRef<HTMLDivElement, Props>(({ exercise, index, check
           >
             <Play className="w-3.5 h-3.5" />
           </button>
-        </div>
       </div>
-
-      <div className="flex items-center gap-2 mt-3 ml-11">
+      {techniqueTip && <p className="mt-3 text-xs text-muted-foreground">{techniqueTip}</p>}
+      <div className="flex items-center gap-2 mt-3">
         <Weight className="w-3.5 h-3.5 text-muted-foreground" />
         <input
           type="number"

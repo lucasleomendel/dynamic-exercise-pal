@@ -20,8 +20,7 @@ interface Analysis {
   method: string | null;
 }
 
-const normalizeName = (s: string) =>
-  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+import { useExerciseInformation, exerciseNameKey } from "@/hooks/use-exercise-information";
 
 const Treinos = () => {
   const navigate = useNavigate();
@@ -133,25 +132,7 @@ const Treinos = () => {
     }
   };
 
-  // Imagens da biblioteca de exercícios (associadas pelo nome normalizado).
-  const [images, setImages] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from("exercise_library")
-        .select("name,image_url")
-        .not("image_url", "is", null)
-        .limit(1000);
-      if (cancelled || !data) return;
-      const map: Record<string, string> = {};
-      for (const row of data) {
-        if (row.image_url) map[normalizeName(row.name)] = row.image_url;
-      }
-      setImages(map);
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  const { data: exerciseInfo } = useExerciseInformation(plan?.days.flatMap(day => day.exercises.map(ex => ex.name)) ?? []);
 
   const totalExercises = useMemo(
     () => plan?.days?.reduce((s, d) => s + d.exercises.length, 0) ?? 0,
@@ -268,9 +249,9 @@ const Treinos = () => {
                   <article key={`${ex.name}-${i}`} className="rounded-xl border border-border bg-card p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0">
-                        {images[normalizeName(ex.name)] ? (
+                        {exerciseInfo?.[exerciseNameKey(ex.name)]?.image_url ? (
                           <img
-                            src={images[normalizeName(ex.name)]}
+                            src={exerciseInfo?.[exerciseNameKey(ex.name)]?.image_url}
                             alt={`Demonstração do exercício ${ex.name}`}
                             loading="lazy"
                             className="w-14 h-14 rounded-lg object-cover border border-border shrink-0"

@@ -36,11 +36,12 @@ const bgAuthenticated = (operation: string, fn: (userId: string) => Promise<unkn
     return;
   }
 
+  // Use the existing session for cache ownership only; cloud operations still enforce authentication and RLS.
   // Resolve the identity immediately at the write boundary rather than later
   // inside the background queue, where a subsequent login could change users.
-  void supabase.auth.getUser()
+  void supabase.auth.getSession()
     .then(async ({ data, error }) => {
-      if (error || !data.user?.id) return;
+      if (error || !data.session?.user?.id) return;
       await bg(operation, async () => {
         // Re-check guest mode and authenticated identity immediately before
         // sending data. A logout/account switch may have happened while this
@@ -51,13 +52,14 @@ const bgAuthenticated = (operation: string, fn: (userId: string) => Promise<unkn
           return;
         }
 
-        const { data: currentData, error: currentError } = await supabase.auth.getUser();
-        if (currentError || currentData.user?.id !== data.user.id) {
+        const { data: currentData, error: currentError } = await supabase.auth.getSession();
+        if (currentError || currentData.session?.user?.id !== data.session?.user?.id) {
           console.warn(`[FitForge] Sincronização cancelada: identidade mudou durante ${operation}.`);
           return;
         }
 
-        await fn(data.user.id);
+        const userId = data.session?.user?.id;
+        if (userId) await fn(userId);
       });
     })
     .catch((error) => {
@@ -177,6 +179,8 @@ export function loadWorkoutHistory(): WorkoutHistoryEntry[] {
 }
 
 export function clearAll() {
+  localStorage.removeItem("fitforge_rest_session");
+  localStorage.removeItem("fitforge_expanded_day");
   localStorage.removeItem(PROFILE_KEY);
   localStorage.removeItem(PLAN_KEY);
   localStorage.removeItem(CHECKED_KEY);

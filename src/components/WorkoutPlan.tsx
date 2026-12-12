@@ -1,4 +1,4 @@
-import { useState, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { WorkoutPlan as WorkoutPlanType, UserProfile } from "@/lib/workout-generator";
 import ExerciseCard from "./ExerciseCard";
 import ProfileSheet from "./ProfileSheet";
@@ -9,6 +9,8 @@ import WaterTracker from "./WaterTracker";
 const ChatBot = lazy(() => import("./ChatBot"));
 import SettingsSheet from "./SettingsSheet";
 import RestTimer from "./RestTimer";
+import { readRest, startRest, REST_KEY } from "@/lib/rest-session";
+import { useExerciseInformation, exerciseNameKey } from "@/hooks/use-exercise-information";
 import { Calendar, ChevronDown, LogOut, BarChart3, MoreVertical, Download, UtensilsCrossed, Ruler, Settings, User, Loader2, Library, Dumbbell, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { isMasterAdmin } from "@/lib/admin";
@@ -53,7 +55,7 @@ const WorkoutPlan = ({ plan, profile, onEdit, onClear, onPlanUpdate }: Props) =>
     exitGuestMode();
     navigate("/auth");
   }, [exitGuestMode, navigate]);
-  const [expandedDay, setExpandedDay] = useState<number>(0);
+  const [expandedDay, setExpandedDay] = useState<number>(() => { const value = Number(localStorage.getItem("fitforge_expanded_day") || 0); return value >= -1 && value < plan.days.length ? value : 0; });
   const [checked, setChecked] = useState<Record<string, boolean>>(loadChecked);
   const [weights, setWeights] = useState<Record<string, number>>(() => {
     const entries = loadWeights();
@@ -61,7 +63,9 @@ const WorkoutPlan = ({ plan, profile, onEdit, onClear, onPlanUpdate }: Props) =>
     entries.forEach(e => { map[e.exerciseKey] = e.weight; });
     return map;
   });
-  const [activeTimer, setActiveTimer] = useState<string | null>(null);
+  const [activeTimer, setActiveTimer] = useState(readRest);
+  const { data: exerciseInfo } = useExerciseInformation(plan.days.flatMap(day => day.exercises.map(ex => ex.name)));
+  useEffect(() => { localStorage.setItem("fitforge_expanded_day", String(expandedDay)); }, [expandedDay]);
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [weightSaved, setWeightSaved] = useState<string | null>(null);
   const [openSheet, setOpenSheet] = useState<null | "diet" | "body" | "settings" | "profile">(null);
@@ -100,7 +104,7 @@ const WorkoutPlan = ({ plan, profile, onEdit, onClear, onPlanUpdate }: Props) =>
         const [dayIdx, exIdx] = key.split('-').map(Number);
         const exercise = plan.days[dayIdx]?.exercises[exIdx];
         if (exercise) {
-          setActiveTimer(exercise.rest);
+          setActiveTimer(startRest(exercise.rest));
         }
 
         // Save to workout history APENAS quando o dia for 100% concluído
@@ -508,6 +512,8 @@ const WorkoutPlan = ({ plan, profile, onEdit, onClear, onPlanUpdate }: Props) =>
                         <ExerciseCard
                           key={j}
                           exercise={ex}
+                          imageUrl={exerciseInfo?.[exerciseNameKey(ex.name)]?.image_url}
+                          techniqueTip={exerciseInfo?.[exerciseNameKey(ex.name)]?.technique_tip}
                           index={j}
                           exerciseKey={exKey}
                           checked={!!checked[exKey]}
@@ -534,9 +540,9 @@ const WorkoutPlan = ({ plan, profile, onEdit, onClear, onPlanUpdate }: Props) =>
       {/* Rest Timer */}
       {activeTimer && (
         <RestTimer
-          key={activeTimer + Date.now()}
-          duration={activeTimer}
-          onComplete={() => setActiveTimer(null)}
+          key={activeTimer.id}
+          session={activeTimer}
+          onComplete={() => { localStorage.removeItem(REST_KEY); setActiveTimer(null); }}
         />
       )}
 

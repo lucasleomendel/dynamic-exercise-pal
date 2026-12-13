@@ -294,7 +294,7 @@ function adjustForLevel(exercises: Exercise[], level: string): Exercise[] {
       }));
     case 'intermediario':
       return exercises.slice(0, 7).map(e => ({ ...e }));
-    case 'avancado':
+    case 'avancado': {
       // Apenas o primeiro composto ganha uma série extra (teto de 4-5).
       // Somar +1 série em TODOS os exercícios inflava o treino inteiro.
       let boosted = false;
@@ -305,6 +305,7 @@ function adjustForLevel(exercises: Exercise[], level: string): Exercise[] {
         }
         return { ...e };
       });
+    }
     default:
       return exercises;
   }

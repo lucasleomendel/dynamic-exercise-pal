@@ -117,7 +117,7 @@ serve(async (req) => {
       // Campos do perfil vêm do navegador: limpa quebras de linha/marcadores e limita o tamanho
       // para que não virem instruções do sistema.
       const clean = (v: unknown, max = 60) => typeof v === "number" ? v
-        : typeof v === "string" ? v.replace(/[\r\n#`<>{}\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : undefined;
+        : typeof v === "string" ? v.replace(/[\r\n#`<>{}[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : undefined;
       const p: Record<string, any> = {};
       for (const k of ["name","sex","goal","level","activity","equipment","restrictions","daysPerWeek","hoursPerSession","height","weight","age"]) p[k] = clean(raw[k], k === "restrictions" ? 120 : 60);
       const h = Number(p.height) || 0;
